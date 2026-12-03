@@ -87,6 +87,7 @@ mod monitor;
 mod placing;
 mod project_files;
 mod publish;
+mod script;
 mod speech;
 #[cfg(test)]
 mod speed_curve_tests;
@@ -1184,6 +1185,11 @@ pub struct Studio {
     /// line of the activity trail; see `note_activity`.
     activity_burst: Option<crate::panes::Burst>,
     pub toast: ToastState,
+    /// The project on screen while a script is editing it ("live mode",
+    /// #337): its folder, from the script's first call until it closes the
+    /// project, the server stops, or the person presses Stop. See
+    /// `crate::live` and `script`.
+    pub script: Option<String>,
 
     // ── the launch screen ──
     pub on_start: bool,
@@ -1627,7 +1633,7 @@ fn package_art(
 /// Whether two project paths name one folder: the same string, or the same
 /// folder once both are resolved, so a path spelled another way is not
 /// mistaken for another project.
-fn same_folder(a: &str, b: &str) -> bool {
+pub(crate) fn same_folder(a: &str, b: &str) -> bool {
     a == b
         || matches!(
             (std::fs::canonicalize(a), std::fs::canonicalize(b)),
@@ -3051,6 +3057,7 @@ impl Studio {
             menu_token: 0,
             activity_burst: None,
             toast: ToastState::default(),
+            script: None,
             on_start: true,
             start,
             recents,
